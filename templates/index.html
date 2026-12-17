@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GeoKurir Malang — Dashboard Evaluasi Clustering</title>
+
+  <!-- Leaflet CSS for Interactive Geographic Map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div class="app-container">
+
+    <!-- ====================================================================
+         Sidebar Navigation
+         ==================================================================== -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <img src="assets/logo.png" alt="POS IND" class="brand-logo-img" onerror="this.style.display='none'">
+        <div class="brand-title">GeoKurir<span class="brand-accent">Malang</span></div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <!-- 1. Dashboard -->
+        <a class="nav-item active" data-view="dashboard" href="#dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+          </svg>
+          <span>Dashboard</span>
+        </a>
+
+        <!-- 2. Upload Data -->
+        <a class="nav-item" data-view="upload" href="#upload">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+            <polyline points="10 9 9 9 8 9"></polyline>
+          </svg>
+          <span>Upload Data</span>
+        </a>
+
+        <!-- 3. Hasil Pembagian Zona -->
+        <a class="nav-item" data-view="zona" href="#zona">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon>
+            <line x1="8" y1="2" x2="8" y2="18"></line>
+            <line x1="16" y1="6" x2="16" y2="22"></line>
+          </svg>
+          <span>Hasil Pembagian Zona</span>
+        </a>
+
+        <!-- 4. Evaluasi -->
+        <a class="nav-item" data-view="evaluasi" href="#evaluasi">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line>
+          </svg>
+          <span>Evaluasi</span>
+        </a>
+
+        <a class="nav-item" data-view="hapus-dataset" href="#hapus-dataset">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 6h18M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M5 6l1 14h12l1-14M10 10v6M14 10v6"></path>
+          </svg>
+          <span>Manage Dataset</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- ====================================================================
+         Main Workspace Wrapper
+         ==================================================================== -->
+    <div class="main-wrapper">
+
+      <!-- Top Header Bar -->
+      <header class="top-navbar">
+        <div class="top-navbar-left">
+          <button class="mobile-menu-toggle" id="mobile-toggle" aria-label="Toggle Navigation">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <div class="top-navbar-right">
+  <div class="user-profile-menu">
+    <div class="user-avatar-circle">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+        <circle cx="12" cy="7" r="4"></circle>
+      </svg>
+    </div>
+    <span class="user-name">User</span>
+  </div>
+</div>
+      </header>
+
+      <!-- Main Body Container -->
+      <main class="content-body">
+
+        <!-- ================================================================
+             VIEW 1: DASHBOARD (image 6.png)
+             ================================================================ -->
+        <section class="view-page active" id="view-dashboard">
+          <div class="page-header-row">
+            <div>
+              <h1 class="page-title">Dashboard</h1>
+              <p class="page-subtitle">Ringkasan hasil proses pembagian zona pengantaran menggunakan K-Means dan HBCDP.</p>
+            </div>
+            <div class="header-action-control">
+              <div class="filter-group">
+                <label for="select-process-dashboard">Pilih Hasil Proses</label>
+                <select id="select-process-dashboard" class="select-custom">
+                  <option value="none">-- Belum ada dataset (Silakan unggah) --</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Top KPI Cards -->
+          <div class="kpi-grid actual-kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-icon-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="16" y1="13" x2="8" y2="13"></line>
+                  <line x1="16" y1="17" x2="8" y2="17"></line>
+                </svg>
+              </div>
+              <div class="kpi-content">
+                <span class="kpi-label">Jumlah Titik Pengiriman (N)</span>
+                <span class="kpi-value" id="kpi-jumlah-titik">-</span>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-content">
+                <span class="kpi-label">Jumlah Kurir Aktual</span>
+                <span class="kpi-value" id="kpi-kurir-aktual">N/A</span>
+              </div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-icon-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="5" r="3"></circle>
+                  <circle cx="6" cy="17" r="3"></circle>
+                  <circle cx="18" cy="17" r="3"></circle>
+                  <line x1="10" y1="7" x2="7.5" y2="14.5"></line>
+                  <line x1="14" y1="7" x2="16.5" y2="14.5"></line>
+                </svg>
+              </div>
+              <div class="kpi-content">
+                <span class="kpi-label">Jumlah Kurir (K)</span>
+                <span class="kpi-value" id="kpi-jumlah-cluster">-</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dual Maps Grid -->
+          <div class="comparison-maps-grid">
+            <div class="dashboard-card">
+              <h2 class="card-title">Aktual PT Pos</h2>
+              <p class="card-subtitle" id="actual-map-message">Belum ada titik dengan Petugas valid.</p>
+              <div class="map-frame-box"><div id="map-actual-dash" class="map-element"></div></div>
+            </div>
+            <!-- Left Map: K-Means Awal -->
+            <div class="dashboard-card">
+              <h2 class="card-title">Hasil K-Means Awal</h2>
+              <p class="card-subtitle">
+  Menampilkan hasil pengelompokan awal titik pengiriman menggunakan algoritma K-Means++, sebelum dilakukan proses penyeimbangan cluster.
+</p>
+              <div class="map-frame-box">
+                <div id="map-kmeans-dash" class="map-element"></div>
+                
+<div class="map-legend-overlay">
+  <div class="map-legend-title">Legenda</div>
+  <ul class="legend-list">
+    <li class="legend-item">
+      <span class="legend-symbol circle-dot"></span>
+      Titik pengiriman
+    </li>
+    <li class="legend-item">
+      <span class="legend-symbol hub-home">
+        <svg viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+        </svg>
+      </span>
+      KCU Pos Malang
+    </li>
+    <li class="legend-item">
+      <span class="legend-symbol cluster-outline"></span>
+      Cluster
+    </li>
+    <li class="legend-item">
+      <span class="legend-symbol line-dash"></span>
+      Batas wilayah (Convex Hull)
+    </li>
+  </ul>
+</div>
+
+              </div>
+            </div>
+
+            <!-- Right Map: HBCDP Hasil Akhir -->
+            <div class="dashboard-card">
+              <h2 class="card-title">Hasil HBCDP (Hasil Akhir)</h2>
+              <p class="card-subtitle">
+  Menampilkan hasil pembagian zona pengiriman setelah proses penyeimbangan cluster menggunakan HBCDP, termasuk perubahan keanggotaan cluster jika terjadi.
+</p>
+              <div class="map-frame-box">
+                <div id="map-hbcdp-dash" class="map-element"></div>
+               
+<div class="map-legend-overlay">
+  <div class="map-legend-title">Legenda</div>
+  <ul class="legend-list">
+    <li class="legend-item">
+      <span class="legend-symbol circle-dot"></span>
+      Titik pengiriman
+    </li>
+    <li class="legend-item">
+      <span class="legend-symbol hub-home">
+        <svg viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+        </svg>
+      </span>
+      KCU Pos Malang
+    </li>
+    <li class="legend-item">
+      <span class="legend-symbol cluster-outline"></span>
+      Cluster
+    </li>
+    <li class="legend-item">
+      <span class="legend-symbol line-dash"></span>
+      Batas wilayah (Convex Hull)
+    </li>
+  </ul>
+</div>
+
+              </div>
+            </div>
+          </div>
+
+          <!-- Dual Summary Tables Grid -->
+          <div class="dual-col-grid">
+            <!-- Left Table: Ringkasan Hasil Evaluasi -->
+            <div class="dashboard-card">
+              <h2 class="card-title" style="margin-bottom: 12px;">Ringkasan Hasil Evaluasi</h2>
+              <p class="card-subtitle comparison-note" id="dashboard-comparison-scope"></p>
+              <p class="card-subtitle" id="dashboard-actual-reason"></p>
+              <p class="card-subtitle" id="dashboard-algorithm-reason"></p>
+              <div class="table-responsive">
+                <table class="table-custom">
+                  <thead>
+                    <tr>
+                      <th>Parameter</th>
+                      <th style="text-align: center;">Aktual PT Pos</th>
+                      <th style="text-align: center;">K-Means Awal</th>
+                      <th style="text-align: center;">HBCDP (Hasil Akhir)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Silhouette Score</td>
+                      <td style="text-align: center;" id="eval-actual-silhouette">N/A</td>
+                      <td style="text-align: center;" id="eval-km-silhouette">-</td>
+                      <td style="text-align: center;" id="eval-hb-silhouette">-</td>
+                    </tr>
+                    <tr>
+                      <td>Davies-Bouldin Index (DBI)</td>
+                      <td style="text-align: center;" id="eval-actual-dbi">N/A</td>
+                      <td style="text-align: center;" id="eval-km-dbi">-</td>
+                      <td style="text-align: center;" id="eval-hb-dbi">-</td>
+                    </tr>
+                    <tr>
+                      <td>Z₁</td>
+                      <td style="text-align: center;" id="eval-actual-z1">N/A</td>
+                      <td style="text-align: center;" id="eval-km-z1">-</td>
+                      <td style="text-align: center;" id="eval-hb-z1">-</td>
+                    </tr>
+                    <tr>
+                      <td>Z₂</td>
+                      <td style="text-align: center;" id="eval-actual-z2">N/A</td>
+                      <td style="text-align: center;" id="eval-km-z2">-</td>
+                      <td style="text-align: center;" id="eval-hb-z2">-</td>
+                    </tr>
+                  </tbody>
+                </table>
+
+<div class="z2-dashboard-note">
+    <svg viewBox="0 0 24 24" width="16" height="16"
+         fill="none" stroke="#2563eb" stroke-width="2"
+         stroke-linecap="round" stroke-linejoin="round"
+         aria-hidden="true">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="16" x2="12" y2="12"></line>
+        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+    </svg>
+    <span>
+        <strong>Keterangan:</strong> Z₂ pada Aktual PT Pos ditampilkan sebagai N/A karena metrik ini digunakan untuk menghitung jarak perpindahan titik antar-cluster pada metode HBCDP, bukan pada pembagian pengiriman aktual PT Pos.
+    </span>
+</div>
+
+              </div>
+            </div>
+
+            <!-- Right Table: Jumlah Anggota Cluster -->
+            <div class="dashboard-card">
+              <h2 class="card-title" style="margin-bottom: 12px;">Jumlah Anggota Cluster</h2>
+              <div class="btn-pill-group distribution-tabs" aria-label="Distribusi penugasan">
+                <button class="btn-tab active" id="tab-distribution-actual" data-distribution-mode="aktual">Aktual PT Pos</button>
+                <button class="btn-tab" id="tab-distribution-kmeans" data-distribution-mode="kmeans">K-Means</button>
+                <button class="btn-tab" id="tab-distribution-hbcdp" data-distribution-mode="hbcdp">HBCDP</button>
+              </div>
+              <div class="table-responsive">
+                <table class="table-custom">
+                  <thead>
+                    <tr>
+                      <th id="distribution-group-label">Petugas</th>
+                      <th style="text-align: center;">Jumlah Titik</th>
+                    </tr>
+                  </thead>
+                  <tbody id="table-cluster-distribution-body">
+                    <tr><td colspan="2" class="empty-state">Belum ada kelompok yang tersedia.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             VIEW 2: UPLOAD DATA (image 1.png)
+             ================================================================ -->
+        <section class="view-page" id="view-upload">
+          <div class="page-header-row">
+            <div>
+              <h1 class="page-title">Upload Data</h1>
+              <p class="page-subtitle">Unggah dataset pengiriman untuk diproses. Pastikan menggunakan format template yang telah disediakan.</p>
+            </div>
+          </div>
+
+          <!-- Card 1: Template Data -->
+          <div class="dashboard-card">
+            <h2 class="card-title">Template Data</h2>
+            <div class="template-card-grid">
+              <div>
+                <p class="card-subtitle">Unduh template berikut untuk mengetahui format dan struktur data yang sesuai dengan sistem.</p>
+                <p class="card-subtitle">
+                Kolom <strong>Petugas</strong> bersifat opsional.
+                Isi dengan nama kurir PT Pos untuk membandingkan pembagian wilayah pengiriman aktual dengan hasil clustering.
+                Data tanpa nama Petugas tetap diproses.
+                Jumlah cluster (K) ditentukan secara manual dan tidak harus sama dengan jumlah kurir aktual.
+              </p>
+                <div class="template-actions">
+                  <button class="btn btn-secondary" id="btn-download-excel">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="7 10 12 15 17 10"></polyline>
+                      <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    Unduh Template Excel
+                  </button>
+                  <button class="btn btn-secondary" id="btn-download-csv">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="7 10 12 15 17 10"></polyline>
+                      <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    Unduh Template CSV
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <div class="card-subtitle" style="font-weight: 600; margin-bottom: 6px;">Kolom pada template:</div>
+                <div class="table-responsive">
+                  <table class="table-custom">
+                    <thead>
+                      <tr>
+                        <th style="width: 40px; text-align: center;">No.</th>
+                        <th>Nosi</th>
+                        <th>Tgl Antaran Pertama</th>
+                        <th>Alamat</th>
+                        <th>Kota</th>
+                        <th>Petugas (opsional)</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td style="text-align: center;">1</td>
+                        <td>nosi_1</td>
+                        <td>01/08/2025</td>
+                        <td>Jl. Contoh No. 1</td>
+                        <td>Malang</td>
+                        <td>Kurir A</td>
+                      </tr>
+                      <tr>
+                        <td style="text-align: center;">2</td>
+                        <td>nosi_2</td>
+                        <td>01/08/2025</td>
+                        <td>Jl. Contoh No. 2</td>
+                        <td>Malang</td>
+                        <td>Kurir B</td>
+                      </tr>
+                      <tr>
+                        <td style="text-align: center;">3</td>
+                        <td>nosi_3</td>
+                        <td>01/08/2025</td>
+                        <td>Jl. Contoh No. 3</td>
+                        <td>Malang</td>
+                        <td>Kurir A</td>
+                      </tr>
+                      <tr>
+                        <td style="text-align: center;">4</td>
+                        <td>nosi_4</td>
+                        <td>01/08/2025</td>
+                        <td>Jl. Contoh No. 4</td>
+                        <td>Malang</td>
+                        <td>Kurir B</td>
+                      </tr>
+                      <tr>
+                        <td style="text-align: center;">5</td>
+                        <td>nosi_5</td>
+                        <td>01/08/2025</td>
+                        <td>Jl. Contoh No. 5</td>
+                        <td>Malang</td>
+                        <td></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 2: Unggah Dataset Pengiriman -->
+          <div class="dashboard-card">
+            <h2 class="card-title">Unggah Dataset Pengiriman</h2>
+            <p class="card-subtitle">Pilih file dataset pengiriman dalam format .csv atau .xlsx (satu file untuk satu tanggal/batch pengiriman).</p>
+
+            <div class="upload-dropzone-grid">
+              <!-- Dropzone Left -->
+              <div class="dropzone-box" id="upload-dropzone">
+                <input type="file" id="file-input" accept=".csv,.xlsx" style="display: none;">
+                <svg class="dropzone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="16" y1="13" x2="8" y2="13"></line>
+                  <line x1="16" y1="17" x2="8" y2="17"></line>
+                  <polyline points="10 9 9 9 8 9"></polyline>
+                </svg>
+                <div class="dropzone-text">Drag and drop file disini</div>
+                <button type="button" class="btn btn-primary" id="btn-select-file">Pilih File</button>
+                <div class="dropzone-sub">Format: .csv, .xlsx</div>
+              </div>
+
+              <!-- Selected File Right -->
+              <div class="selected-file-card" id="selected-file-card" style="display: none;">
+                <div class="selected-file-title">File yang dipilih:</div>
+                <div class="file-preview-pill">
+                  <div class="file-preview-info">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                      <polyline points="14 2 14 8 20 8"></polyline>
+                    </svg>
+                    <div>
+                      <div class="file-name-text" id="selected-file-name">-</div>
+                      <div class="file-meta-text" id="selected-file-meta">-</div>
+                    </div>
+                  </div>
+                  <button type="button" class="btn-remove-file" id="btn-remove-file" title="Hapus file">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <line x1="18" y1="6" x2="6" y2="18"></line>
+                      <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+
+          <!-- Card 3: Proses Preprocessing -->
+          <div class="dashboard-card" id="preprocessing-card">
+            <div class="dashboard-card-header">
+              <div>
+                <h2 class="card-title">Proses Preprocessing</h2>
+                <p class="card-subtitle" style="margin-top: 4px;">Pemeriksaan dan pembersihan data pengiriman</p>
+              </div>
+              <span id="preprocessing-status" style="color: #64748b; font-weight: 600;">Belum diproses</span>
+            </div>
+
+            <div class="progress-container">
+              <div class="progress-bar-track">
+                <div class="progress-bar-fill" id="preprocessing-progress-fill" style="width: 0%; background: #263e6b;"></div>
+              </div>
+            </div>
+
+            <div class="metrics-row-grid" style="margin-top: 24px;">
+              <div class="metric-kpi-box">
+                <div class="metric-kpi-value" id="preprocessing-total-awal">0</div>
+                <div class="metric-kpi-title">Data awal</div>
+              </div>
+              <div class="metric-kpi-box">
+                <div class="metric-kpi-value" id="preprocessing-total-eliminasi" style="color: #dc2626;">0</div>
+                <div class="metric-kpi-title">Data tereliminasi</div>
+              </div>
+              <div class="metric-kpi-box">
+                <div class="metric-kpi-value" id="preprocessing-jumlah-valid" style="color: #16a34a;">0</div>
+                <div class="metric-kpi-title">Data valid</div>
+              </div>
+            </div>
+
+            <p class="card-subtitle" id="preprocessing-summary" style="margin-top: 20px;">
+              Belum ada hasil preprocessing.
+            </p>
+
+            <!-- Rincian Hasil Preprocessing (Image 3) -->
+            <div id="preprocessing-details-container" style="display: none; margin-top: 24px;">
+              <h3 style="font-size: 16px; font-weight: 700; color: #1e293b; margin-bottom: 4px;">Rincian Hasil Preprocessing</h3>
+              <p class="card-subtitle" style="margin-bottom: 16px;">Klik kategori Data Kosong atau Nosi Duplikat untuk melihat rincian data yang dieliminasi. Normalisasi Alamat dilakukan pada data valid tanpa mengeliminasi data.</p>
+
+              <div class="prep-list-container" style="display: flex; flex-direction: column; gap: 12px;">
+                <!-- 1. Data Kosong -->
+                <div class="prep-item-card" id="card-data-kosong">
+                  <div class="prep-item-header" id="header-data-kosong">
+                    <div class="prep-header-left">
+                      <svg class="prep-chevron" id="chevron-data-kosong" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                      <div>
+                        <div class="prep-item-title">Data Kosong</div>
+                        <div class="prep-item-desc">Nomor resi atau alamat tidak terisi</div>
+                      </div>
+                    </div>
+                    <span class="badge-count" id="count-data-kosong">0 data</span>
+                  </div>
+                  <div class="prep-drawer" id="drawer-data-kosong" style="display: none;">
+                    <div class="table-responsive" style="max-height: 220px; overflow-y: auto; padding: 0 16px 14px 16px;">
+                      <table class="table-custom table-compact">
+                        <thead>
+                          <tr>
+                            <th style="width: 45px; text-align: center;">No.</th>
+                            <th style="width: 75px; text-align: center;">Baris</th>
+                            <th>Nosi</th>
+                            <th>Alamat</th>
+                            <th>Keterangan</th>
+                          </tr>
+                        </thead>
+                        <tbody id="table-data-kosong-body"></tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 2. Resi Duplikat -->
+                <div class="prep-item-card" id="card-resi-duplikat">
+                  <div class="prep-item-header" id="header-resi-duplikat">
+                    <div class="prep-header-left">
+                      <svg class="prep-chevron" id="chevron-resi-duplikat" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                      <div>
+                        <div class="prep-item-title">Nosi Duplikat</div>
+                        <div class="prep-item-desc">Nosi sudah ditemukan pada baris sebelumnya</div>
+                      </div>
+                    </div>
+                    <span class="badge-count" id="count-resi-duplikat">0 data</span>
+                  </div>
+                  <div class="prep-drawer" id="drawer-resi-duplikat" style="display: none;">
+                    <div class="table-responsive" style="max-height: 220px; overflow-y: auto; padding: 0 16px 14px 16px;">
+                      <table class="table-custom table-compact">
+                        <thead>
+                          <tr>
+                            <th style="width: 45px; text-align: center;">No.</th>
+                            <th style="width: 75px; text-align: center;">Baris</th>
+                            <th>Nosi</th>
+                            <th>Alamat</th>
+                            <th>Keterangan</th>
+                          </tr>
+                        </thead>
+                        <tbody id="table-resi-duplikat-body"></tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 3. Normalisasi Alamat -->
+                <div class="prep-item-card prep-item-success" style="border-left: 4px solid #16a34a; background: #f0fdf4;">
+                  <div class="prep-item-header" style="cursor: default;">
+                    <div class="prep-header-left">
+                      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                      <div>
+                        <div class="prep-item-title" style="color: #166534;">Normalisasi Alamat</div>
+                        <div class="prep-item-desc" id="preprocessing-normalisasi-text" style="color: #15803d;">Alamat pada 0 data valid distandarisasi untuk penulisan Jalan, Gang, dan Nomor serta dirapikan spasinya sebelum geocoding.</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px; padding-top: 16px; border-top: 1px solid #e2e8f0; flex-wrap: wrap; gap: 12px;">
+                <span id="preprocessing-footer-text" style="font-size: 14px; font-weight: 600; color: #475569;">0 dari 0 data siap dilanjutkan.</span>
+                <button type="button" class="btn btn-primary" id="btn-lanjut-geocoding" style="display: inline-flex; align-items: center; gap: 8px;">
+                  Lihat Proses Geocoding
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 4 : Proses Geocoding (Image 4) -->
+          <div class="dashboard-card" id="card-geocoding">
+            <div class="dashboard-card-header">
+              <div>
+                <h2 class="card-title">Proses Geocoding</h2>
+                <p class="card-subtitle" style="margin-top: 4px;">Konversi alamat pengiriman menjadi koordinat geografis</p>
+              </div>
+              <span id="geocoding-status" style="color: #64748b; font-weight: 600;">Belum diproses</span>
+            </div>
+
+            <div class="progress-container">
+              <div class="progress-bar-track">
+                <div class="progress-bar-fill" id="progress-bar-fill" style="width: 0%;"></div>
+              </div>
+              <div class="progress-meta-row">
+                <span id="progress-text-label">Belum ada proses geocoding</span>
+                <span class="progress-percent-text" id="progress-percent-text">0%</span>
+              </div>
+            </div>
+
+            <div class="metrics-row-grid" style="margin-top: 24px;">
+              <div class="metric-kpi-box">
+                <div class="metric-kpi-value" id="geocoding-kpi-diproses">0</div>
+                <div class="metric-kpi-title">Data Diproses</div>
+              </div>
+              <div class="metric-kpi-box">
+                <div class="metric-kpi-value" id="geocoding-kpi-berhasil" style="color: #16a34a;">0</div>
+                <div class="metric-kpi-title">Berhasil</div>
+              </div>
+              <div class="metric-kpi-box">
+                <div class="metric-kpi-value" id="geocoding-kpi-gagal" style="color: #dc2626;">0</div>
+                <div class="metric-kpi-title">Gagal</div>
+              </div>
+            </div>
+
+            <!-- Accordion Rincian Geocoding Gagal (Image 4) -->
+            <div id="geocoding-gagal-container" style="display: none; margin-top: 20px;">
+              <div class="prep-item-card" style="border-left: 4px solid #dc2626;">
+                <div class="prep-item-header" id="header-geocoding-gagal">
+                  <div class="prep-header-left">
+                    <svg class="prep-chevron" id="chevron-geocoding-gagal" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    <div>
+                      <div class="prep-item-title" style="color: #991b1b;">Rincian Geocoding Gagal</div>
+                      <div class="prep-item-desc">Lihat alamat yang belum berhasil memperoleh koordinat</div>
+                    </div>
+                  </div>
+                  <span class="badge-count" id="geocoding-gagal-badge" style="color: #dc2626; background: #fee2e2;">0 data</span>
+                </div>
+                <div class="prep-drawer" id="drawer-geocoding-gagal">
+                  <div class="table-responsive" style="max-height: 220px; overflow-y: auto; padding: 0 16px 14px 16px;">
+                    <table class="table-custom table-compact">
+                      <thead>
+                        <tr>
+                          <th style="width: 50px; text-align: center;">No.</th>
+                          <th>Nosi</th>
+                          <th>Alamat</th>
+                          <th>Keterangan</th>
+                        </tr>
+                      </thead>
+                      <tbody id="table-geocoding-gagal-body"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="dashboard-card actual-baseline-panel" id="actual-baseline-panel" hidden aria-live="polite">
+            <h2 class="card-title">Baseline Aktual PT Pos</h2>
+
+<p class="card-subtitle" style="margin-top: 4px;">
+  Evaluasi pembagian pengiriman berdasarkan petugas asli PT Pos.
+</p>
+
+            <p class="card-subtitle" id="actual-baseline-counts"></p>
+            
+<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+  <p class="card-subtitle" id="actual-baseline-status" style="margin: 0;"></p>
+
+  <span
+    role="img"
+    aria-label="Informasi status evaluasi"
+    title="Status sebagian berarti hanya sebagian metrik dapat dihitung, bukan proses yang belum selesai."
+    style="display: inline-flex; align-items: center; color: #2563eb; cursor: help;"
+  >
+    <svg viewBox="0 0 24 24" width="16" height="16"
+         fill="none" stroke="currentColor" stroke-width="2"
+         stroke-linecap="round" stroke-linejoin="round"
+         aria-hidden="true">
+      <circle cx="12" cy="12" r="10"></circle>
+      <line x1="12" y1="16" x2="12" y2="12"></line>
+      <line x1="12" y1="8" x2="12.01" y2="8"></line>
+    </svg>
+  </span>
+</div>
+
+            <div class="metrics-row-grid actual-baseline-metrics">
+              <div class="metric-kpi-box"><div class="metric-kpi-title">Silhouette Score</div><div class="metric-kpi-value" id="upload-actual-silhouette">N/A</div></div>
+              <div class="metric-kpi-box"><div class="metric-kpi-title">DBI</div><div class="metric-kpi-value" id="upload-actual-dbi">N/A</div></div>
+              <div class="metric-kpi-box"><div class="metric-kpi-title">Z₁</div><div class="metric-kpi-value" id="upload-actual-z1">N/A</div></div>
+              <div class="metric-kpi-box">
+    <div class="metric-kpi-title">
+        Z₂
+        <span class="z2-info-tooltip" tabindex="0" role="button"
+              aria-label="Informasi Z2 Aktual PT Pos">
+            <span class="z2-info-icon">i</span>
+<span class="z2-tooltip-text">
+    Z₂ pada Aktual PT Pos ditampilkan sebagai N/A karena
+    metrik ini digunakan untuk menghitung jarak perpindahan
+    titik antar-cluster pada metode HBCDP, bukan pada
+    pembagian pengiriman aktual PT Pos.
+</span>
+        </span>
+    </div>
+    <div class="metric-kpi-value" id="upload-actual-z2">N/A</div>
+</div>
+            </div>
+            <p class="card-subtitle comparison-note" id="actual-baseline-reason"></p>
+          </div>
+
+          <!-- Card 5 : Parameter Pemodelan -->
+          <div class="dashboard-card">
+            <h2 class="card-title">Parameter Pemodelan</h2>
+            <p class="card-subtitle">
+  Setelah proses geocoding selesai, tentukan <strong>Jumlah Kurir (K)</strong>
+  secara manual. Nilai K digunakan untuk menentukan jumlah cluster dan
+  boleh berbeda dari jumlah kurir PT Pos yang sebenarnya.
+  Pembagian wilayah berdasarkan petugas aktual dihitung dan disimpan
+  setelah geocoding sebagai bahan perbandingan. Jika hasil evaluasi
+  pembagian aktual tidak tersedia, proses clustering tetap dapat dilanjutkan.
+</p>
+            <div class="parameter-row">
+              <div class="parameter-input-group">
+                <label for="input-cluster-k">Jumlah Kurir (K)</label>
+                <input type="number" id="input-cluster-k" class="input-text" value="5" min="2" step="1">
+              </div>
+              <button class="btn btn-accent" id="btn-start-clustering">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="3"></circle>
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
+                Mulai Clustering
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             VIEW 3: HASIL PEMBAGIAN ZONA (image 2.png & image 5.png)
+             ================================================================ -->
+        <section class="view-page" id="view-zona">
+          <div class="page-header-row">
+            <div>
+              <h1 class="page-title">Hasil Pembagian Zona</h1>
+              <p class="page-subtitle">Visualisasi hasil clustering dan pembagian zona pengantaran berdasarkan K-Means awal dan HBCDP.</p>
+            </div>
+          </div>
+
+          <!-- Tab Switcher -->
+          <div class="btn-pill-group">
+            <button class="btn-tab" id="tab-aktual">Aktual PT Pos</button>
+            <button class="btn-tab active" id="tab-kmeans">K-Means Awal</button>
+            <button class="btn-tab" id="tab-hbcdp">HBCDP (Hasil Akhir)</button>
+          </div>
+
+          <!-- Main Grid: Left Map + Right Summaries -->
+          <div class="zona-layout-grid">
+            <!-- Left: Big Map -->
+            <div class="dashboard-card">
+<div class="zona-map-heading">
+    <h2 class="card-title" id="zona-map-title">
+        Visualisasi Zona - K-Means Awal
+    </h2>
+
+    <button type="button" class="btn btn-download-map" id="btn-download-map">
+        <svg viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2"
+             stroke-linecap="round"
+             stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        Unduh Peta
+    </button>
+</div>
+
+<p class="card-subtitle" id="zona-actual-message"></p>
+              <div class="map-frame-box zona-map-frame">
+                <div id="map-zona-large" class="map-element"></div>
+                
+<div class="map-legend-overlay">
+  <div class="map-legend-title">Legenda</div>
+  <ul class="legend-list">
+    <li class="legend-item">
+      <span class="legend-symbol circle-dot"></span>
+      Titik pengiriman
+    </li>
+    <li class="legend-item">
+      <span class="legend-symbol hub-home">
+        <svg viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+        </svg>
+      </span>
+      KCU Pos Malang
+    </li>
+    <li class="legend-item">
+      <span class="legend-symbol cluster-outline"></span>
+      Cluster
+    </li>
+    <li class="legend-item">
+      <span class="legend-symbol line-dash"></span>
+      Batas wilayah (Convex Hull)
+    </li>
+  </ul>
+</div>
+
+              </div>
+            </div>
+
+            <!-- Right Column -->
+            <div class="zona-right-column">
+              <!-- Top: Ringkasan Jumlah Titik -->
+              <div class="dashboard-card">
+                <h2 class="card-title" id="zona-summary-title">Ringkasan Jumlah Titik per Cluster (K-Means Awal)</h2>
+                <div class="table-responsive">
+                  <table class="table-custom">
+                    <thead>
+                      <tr>
+                        <th>Cluster</th>
+                        <th style="text-align: center;">Jumlah Titik</th>
+                      </tr>
+                    </thead>
+                    <tbody id="table-zona-summary-body">
+                      <tr><td colspan="2" style="text-align: center; color: #64748b; padding: 20px;">Belum ada data zona</td></tr>
+                    </tbody>
+                    <tfoot>
+                      <tr class="total-row">
+                        <td>Total</td>
+                        <td style="text-align: center;" id="table-zona-total-count">-</td>
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Bottom: Rincian Anggota Cluster -->
+              <div class="dashboard-card">
+                <div class="dashboard-card-header">
+                  <h2 class="card-title">Rincian Anggota Cluster</h2>
+                  <div class="search-input-wrap">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="11" cy="11" r="8"></circle>
+                      <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="text" id="search-resi-alamat" class="input-text" placeholder="Cari resi / alamat / petugas..." aria-label="Cari resi, alamat atau petugas">
+                  </div>
+                </div>
+
+                <div class="table-responsive">
+                  <table class="table-custom">
+                    <thead>
+                      <tr>
+                        <th style="width: 40px; text-align: center;">No.</th>
+                        <th>No Resi</th>
+                        <th>Alamat</th>
+                        <th style="text-align: center;" id="anggota-group-heading">Cluster</th>
+                      </tr>
+                    </thead>
+                    <tbody id="table-anggota-body">
+                      <tr><td colspan="4" style="text-align: center; color: #64748b; padding: 20px;">Belum ada data titik pengiriman</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <div class="pagination-footer">
+                  <span id="pagination-info">Menampilkan 0 data</span>
+                  <div class="pagination-controls" id="pagination-controls">
+                    <!-- Dynamic page buttons -->
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Action Bar -->
+          <div class="bottom-action-bar">
+            <button class="btn btn-primary" id="btn-download-result-csv">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              Unduh Hasil CSV
+            </button>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             VIEW 4: EVALUASI (image 4.png)
+             ================================================================ -->
+        <section class="view-page" id="view-evaluasi">
+          <div class="page-header-row">
+            <div>
+              <h1 class="page-title">Evaluasi Clustering</h1>
+            </div>
+          </div>
+          <!-- Ringkasan Proses Clustering (Image 10) -->
+          <div class="dashboard-card">
+            <h2 class="card-title">Ringkasan Proses Clustering</h2>
+            <div class="metrics-row-grid" style="margin-top: 16px;">
+              <div class="metric-kpi-box">
+                <div class="metric-kpi-value" id="card-eval-n">-</div>
+                <div class="metric-kpi-title">Jumlah Titik Pengiriman (N)</div>
+              </div>
+              <div class="metric-kpi-box">
+                <div class="metric-kpi-value" id="card-eval-actual-couriers">N/A</div>
+                <div class="metric-kpi-title">Jumlah Kurir Aktual</div>
+              </div>
+              <div class="metric-kpi-box">
+                <div class="metric-kpi-value" id="card-eval-k">-</div>
+                <div class="metric-kpi-title">Jumlah Kurir (K)</div>
+              </div>
+              <div class="metric-kpi-box">
+                <div class="metric-kpi-value" id="card-eval-waktu-komputasi">-</div>
+                <div class="metric-kpi-title">Waktu Komputasi Total</div>
+              </div>
+            </div>
+            <p class="card-subtitle" style="margin-top: 14px; font-size: 13px; color: #64748b;">
+              Waktu komputasi total dihitung dari awal proses K-Means++ hingga HBCDP selesai, tanpa memisahkan waktu per metode.
+            </p>
+          </div>
+          <p class="comparison-note" id="evaluation-comparison-scope"></p>
+          <p class="comparison-note" id="evaluation-algorithm-reason"></p>
+
+          <!-- Panduan Membaca Metrik Evaluasi (Image 9 & 10) -->
+          <div class="dashboard-card" id="card-panduan-eval">
+            <div class="dashboard-card-header" style="align-items: flex-start;">
+              <div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <svg viewBox="0 0 24 24"
+                      width="18"
+                      height="18"
+                      fill="none"
+                      stroke="#2563eb"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      style="flex-shrink: 0;"
+                      aria-hidden="true">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <line x1="12" y1="16" x2="12" y2="12"></line>
+                      <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                  </svg>
+                  <h2 class="card-title" style="margin: 0; font-size: 17px;">Panduan Memahami Hasil Evaluasi</h2>
+                </div>
+                <p class="card-subtitle" style="margin-top: 6px; font-size: 13px;">
+                  Panduan ini menjelaskan arti setiap metrik yang digunakan untuk menilai hasil pengelompokan titik pengiriman.
+                </p>
+              </div>
+              <button type="button" class="btn-toggle-link" id="btn-toggle-panduan-eval" style="background: none; border: none; color: #475569; font-weight: 600; cursor: pointer; font-size: 13px; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;">
+                <span id="text-panduan-eval">Sembunyikan</span> <span id="arrow-panduan-eval">^</span>
+              </button>
+            </div>
+            <div class="eval-guide-grid" id="panduan-eval-body" style="margin-top: 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px;">
+              <div class="eval-guide-box" style="border: 1px solid #bfdbfe; border-top: 3px solid #2563eb; border-radius: 8px; padding: 16px; background: #ffffff; display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                  <div style="font-weight: 700; color: #1e293b; margin-bottom: 8px;">Silhouette Score</div>
+                  <p style="font-size: 12.5px; color: #475569; line-height: 1.5; margin: 0 0 12px 0;">Menilai seberapa baik titik pengiriman dikelompokkan berdasarkan kedekatan lokasinya. Nilainya berkisar dari -1 hingga 1. Semakin mendekati 1, semakin baik hasil pengelompokannya.</p>
+                </div>
+                <span class="guide-badge-pill guide-blue" style="align-self: flex-start; padding: 4px 10px; border-radius: 12px; font-size: 11.5px; font-weight: 600; background: #eff6ff; color: #1d4ed8;">Semakin tinggi semakin baik</span>
+              </div>
+              <div class="eval-guide-box" style="border: 1px solid #fecaca; border-top: 3px solid #dc2626; border-radius: 8px; padding: 16px; background: #ffffff; display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                  <div style="font-weight: 700; color: #1e293b; margin-bottom: 8px;">Davies-Bouldin Index (DBI)</div>
+                  <p style="font-size: 12.5px; color: #475569; line-height: 1.5; margin: 0 0 12px 0;">Menilai seberapa rapat titik dalam setiap cluster dan seberapa jelas pemisahannya dengan cluster lain. Semakin rendah nilainya, semakin baik hasil pengelompokannya.</p>
+                </div>
+                <span class="guide-badge-pill guide-red" style="align-self: flex-start; padding: 4px 10px; border-radius: 12px; font-size: 11.5px; font-weight: 600; background: #fef2f2; color: #b91c1c;">Semakin rendah semakin baik</span>
+              </div>
+              <div class="eval-guide-box" style="border: 1px solid #bfdbfe; border-top: 3px solid #0284c7; border-radius: 8px; padding: 16px; background: #ffffff; display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                  <div style="font-weight: 700; color: #1e293b; margin-bottom: 8px;">Z₁ &mdash; Keseimbangan Jumlah Titik</div>
+                  <p style="font-size: 12.5px; color: #475569; line-height: 1.5; margin: 0 0 12px 0;">Menilai seberapa merata jumlah titik pengiriman di setiap cluster. Nilai yang lebih kecil menunjukkan pembagian jumlah titik yang lebih seimbang.</p>
+                </div>
+                <span class="guide-badge-pill guide-blue" style="align-self: flex-start; padding: 4px 10px; border-radius: 12px; font-size: 11.5px; font-weight: 600; background: #f0f9ff; color: #0369a1;">Semakin rendah semakin seimbang</span>
+              </div>
+              <div class="eval-guide-box" style="border: 1px solid #bbf7d0; border-top: 3px solid #16a34a; border-radius: 8px; padding: 16px; background: #ffffff; display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                  <div style="font-weight: 700; color: #1e293b; margin-bottom: 8px;">Z₂ &mdash; Biaya Penugasan</div>
+                  <p style="font-size: 12.5px; color: #475569; line-height: 1.5; margin: 0 0 12px 0;">Mengukur total jarak penugasan titik pengiriman berdasarkan model HBCDP, dalam satuan meter. Nilai yang lebih kecil menunjukkan biaya penugasan yang lebih rendah. Bukan jarak tempuh kurir.</p>
+                </div>
+                <span class="guide-badge-pill guide-green" style="align-self: flex-start; padding: 4px 10px; border-radius: 12px; font-size: 11.5px; font-weight: 600; background: #f0fdf4; color: #15803d;">Semakin rendah semakin efisien</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="dashboard-card" id="card-eval-actual">
+            <h2 class="card-title">Evaluasi Aktual PT Pos</h2>
+            <p class="card-subtitle" id="evaluation-actual-reason"></p>
+            <div class="metrics-row-grid">
+              <div class="metric-kpi-box"><div class="metric-kpi-title">Silhouette Score</div><div class="metric-kpi-value" id="card-eval-actual-silhouette">N/A</div></div>
+              <div class="metric-kpi-box"><div class="metric-kpi-title">Davies-Bouldin Index (DBI)</div><div class="metric-kpi-value" id="card-eval-actual-dbi">N/A</div></div>
+              <div class="metric-kpi-box"><div class="metric-kpi-title">Z₁</div><div class="metric-kpi-value" id="card-eval-actual-z1">N/A</div></div>
+              <div class="metric-kpi-box">
+    <div class="metric-kpi-title">
+        Z₂
+        <span class="z2-info-tooltip" tabindex="0" role="button"
+              aria-label="Informasi Z2 Aktual PT Pos">
+            <span class="z2-info-icon">i</span>
+            <span class="z2-tooltip-text">
+                Z₂ pada Aktual PT Pos ditampilkan sebagai N/A karena metrik ini digunakan untuk menghitung jarak perpindahan titik antar-cluster pada metode HBCDP, bukan pada pembagian pengiriman aktual PT Pos.
+            </span>
+        </span>
+    </div>
+    <div class="metric-kpi-value" id="card-eval-actual-z2">N/A</div>
+</div>
+            </div>
+          </div>
+
+          <!-- Card 1: Evaluasi K-Means Awal -->
+          <div class="dashboard-card">
+            <h2 class="card-title">Evaluasi K-Means Awal</h2>
+            <div class="metrics-row-grid">
+              <div class="metric-kpi-box">
+                <div class="metric-kpi-title">Silhouette Score</div>
+                <div class="metric-kpi-value" id="card-eval-km-silhouette">-</div>
+              </div>
+
+              <div class="metric-kpi-box">
+                <div class="metric-kpi-title">Davies-Bouldin Index (DBI)</div>
+                <div class="metric-kpi-value" id="card-eval-km-dbi">-</div>
+              </div>
+
+              <div class="metric-kpi-box">
+                <div class="metric-kpi-title">Z₁</div>
+                <div class="metric-kpi-value" id="card-eval-km-z1">-</div>
+              </div>
+
+              <div class="metric-kpi-box">
+                <div class="metric-kpi-title">Z₂</div>
+                <div class="metric-kpi-value" id="card-eval-km-z2">-</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 2: Evaluasi Setiap Tahap HBCDP -->
+          <div class="dashboard-card">
+            <h2 class="card-title">Evaluasi Setiap Tahap HBCDP</h2>
+            <p class="card-subtitle comparison-note">Menampilkan hasil evaluasi keseimbangan jumlah titik dan total jarak penugasan ulang titik antar-cluster pada setiap tahap HBCDP.</p>
+            <div class="table-responsive">
+              <table class="table-custom">
+                <thead>
+                  <tr>
+                    <th>Tahap</th>
+                    <th style="text-align: center;">Jumlah Anggota Cluster</th>
+                    <th style="text-align: center;">Z₁</th>
+                    <th style="text-align: center;">Z₂</th>
+                    <th style="text-align: center;">Jumlah Titik Berubah Cluster</th>
+                  </tr>
+                </thead>
+                <tbody id="table-eval-steps-body">
+                  <tr><td colspan="5" style="text-align: center; color: #64748b; padding: 20px;">Belum ada proses penyeimbangan jumlah titik pengiriman antar-kurir.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Card 3: Evaluasi Hasil Akhir -->
+          <div class="dashboard-card">
+            <h2 class="card-title">Evaluasi Hasil Akhir</h2>
+            <div class="metrics-row-grid">
+              <div class="metric-kpi-box">
+                <div class="metric-kpi-title">Silhouette Score</div>
+                <div class="metric-kpi-value" id="card-eval-hb-silhouette">-</div>
+              </div>
+
+              <div class="metric-kpi-box">
+                <div class="metric-kpi-title">Davies-Bouldin Index (DBI)</div>
+                <div class="metric-kpi-value" id="card-eval-hb-dbi">-</div>
+              </div>
+
+              <div class="metric-kpi-box">
+                <div class="metric-kpi-title">Z₁</div>
+                <div class="metric-kpi-value" id="card-eval-hb-z1">-</div>
+              </div>
+
+              <div class="metric-kpi-box">
+                <div class="metric-kpi-title">Z₂</div>
+                <div class="metric-kpi-value" id="card-eval-hb-z2">-</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="view-page" id="view-hapus-dataset">
+          <div class="page-header-row">
+            <div>
+              <h1 class="page-title">Manage Dataset</h1>
+              <p class="page-subtitle">Kelola semua dataset yang muncul pada Pilih Hasil Proses, termasuk yang belum diproses.</p>
+            </div>
+            <button type="button" class="btn btn-secondary" id="btn-refresh-delete-datasets">Muat ulang</button>
+          </div>
+
+          <div class="delete-dataset-notice">
+            Menghapus dataset juga menghapus semua titik pengiriman, hasil clustering,
+            evaluasi, zona kurir, dan riwayat prosesnya. Penghapusan bersifat permanen.
+          </div>
+
+          <div class="dashboard-card">
+            <div class="delete-dataset-toolbar">
+              <h2 class="card-title">Semua dataset tersimpan</h2>
+              <div class="filter-group">
+                <label for="search-delete-dataset">Cari nama file</label>
+                <input type="search" id="search-delete-dataset" class="select-custom" placeholder="Cari dataset…">
+              </div>
+            </div>
+            <div class="delete-dataset-selection">
+              <span id="delete-dataset-selection-count" role="status" aria-live="polite">0 dataset dipilih</span>
+              <button type="button" class="btn btn-danger" id="btn-delete-selected-datasets" disabled>Hapus terpilih</button>
+            </div>
+            <p class="page-subtitle delete-dataset-selection-hint">Centang dataset yang ingin dihapus. Pilih semua hanya berlaku untuk dataset yang ditampilkan; pilihan tetap tersimpan saat mencari.</p>
+            <p id="delete-dataset-status" class="page-subtitle" role="status" aria-live="polite">Memuat daftar dataset…</p>
+            <div class="table-responsive">
+              <table class="table-custom delete-dataset-table">
+                <thead>
+                  <tr>
+                    <th scope="col" class="delete-dataset-checkbox-cell"><input type="checkbox" id="select-all-delete-datasets" aria-label="Pilih semua dataset yang ditampilkan" disabled></th>
+                    <th scope="col">Nama file</th>
+                    <th scope="col">Tanggal data</th>
+                    <th scope="col">Jumlah titik</th>
+                    <th scope="col">Terakhir diproses</th>
+                    <th scope="col">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="table-delete-datasets-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Google Maps Platform API Key Injection from Flask Environment -->
+  <script>
+    window.GOOGLE_MAPS_API_KEY = "{{ google_maps_api_key or '' }}";
+  </script>
+
+  <!-- Leaflet JS Library for Interactive Maps -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+  <!-- SheetJS Library for Native Excel (.xlsx) Generation -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+<!-- Library untuk ekspor gambar PNG -->
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+<!-- Application Scripts -->
+<script src="js/data.js"></script>
+<script src="js/clustering.js"></script>
+<script src="js/map.js"></script>
+<script src="js/app.js"></script>
+
+</body>
+</html>
